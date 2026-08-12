@@ -74,7 +74,35 @@ button {
 <script>
 
 /* SAME SECRET WORD FOR BOTH PLAYERS */
-const ANSWER = "CROWN";
+const const WORDS = [
+"BEACH","TIGER","PLANT","SHARK","GRAPE","BRICK","FLAME","MANGO",
+"TRAIL","GHOST","RIVER","SHELF","CLOUD","SMILE","TRAIN","LIGHT",
+"ROAST","WHALE","DRINK","HOUSE","FROST","BLEND","CRANE","MUSIC",
+"SPOON","NIGHT","PIXEL","PLUMB","STONE","APPLE","CHAIR","BREAD",
+"DREAM","EARTH","FIELD","GLASS","HEART","JUICE","KNIFE","LEMON",
+"MAGIC","OCEAN","PARTY","QUEEN","RADIO","SAUCE","TABLE","VIDEO",
+"WATER","YOUTH","ZEBRA","CANDY","DANCE","EAGLE","FRUIT","GREEN",
+"HORSE","JELLY","KOALA","LUCKY","MONEY","NURSE","OLIVE","PIZZA",
+"QUEST","ROUND","SPORT","TOAST","UNCLE","VOICE","WORLD","BRAIN",
+"CHILL","DIRTY","EXTRA","FUNNY","GIANT","HAPPY","IMAGE","JOINT",
+"KARMA","LOVER","MATCH","NACHO","OPERA","PEACH","QUICK","REBEL",
+"SNAKE","TRUCK","UNITY","VIBES","WATCH","YACHT"
+];
+
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).format(new Date());
+
+let hash = 0;
+for (let i = 0; i < today.length; i++) {
+  hash = ((hash << 5) - hash) + today.charCodeAt(i);
+  hash |= 0;
+}
+
+const ANSWER = WORDS[Math.abs(hash) % WORDS.length];
 
 let row=0;
 let col=0;
