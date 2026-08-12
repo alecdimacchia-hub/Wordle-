@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friend Wordle</title>
+
+<style>
+body {
+  background:#121213;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  margin:0;
+  padding:15px;
+}
+h1 { margin:10px 0 3px; }
+p { color:#aaa; }
+
+#board {
+  display:grid;
+  grid-template-columns:repeat(5,58px);
+  gap:6px;
+  justify-content:center;
+  margin:25px auto;
+}
+
+.tile {
+  width:58px;
+  height:58px;
+  border:2px solid #3a3a3c;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  font-weight:bold;
+}
+
+.correct { background:#538d4e; border-color:#538d4e; }
+.present { background:#b59f3b; border-color:#b59f3b; }
+.absent { background:#3a3a3c; border-color:#3a3a3c; }
+
+#keyboard { max-width:500px; margin:auto; }
+.row {
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  margin:5px;
+}
+
+button {
+  background:#818384;
+  color:white;
+  border:0;
+  border-radius:4px;
+  padding:14px 10px;
+  font-weight:bold;
+}
+
+.wide { padding-left:15px; padding-right:15px; }
+#message { height:25px; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<h1>WORDLE</h1>
+<p>Alec vs. Friend</p>
+
+<div id="board"></div>
+<div id="message">Guess the 5-letter word</div>
+<div id="keyboard"></div>
+
+<script>
+
+/* SAME SECRET WORD FOR BOTH PLAYERS */
+const ANSWER = "CROWN";
+
+let row=0;
+let col=0;
+let over=false;
+
+let guesses=Array.from({length:6},()=>Array(5).fill(""));
+
+const board=document.getElementById("board");
+
+for(let r=0;r<6;r++){
+  for(let c=0;c<5;c++){
+    let tile=document.createElement("div");
+    tile.className="tile";
+    tile.id=`tile-${r}-${c}`;
+    board.appendChild(tile);
+  }
+}
+
+function letter(l){
+  if(over || col>=5) return;
+
+  guesses[row][col]=l;
+
+  document.getElementById(`tile-${row}-${col}`).innerText=l;
+
+  col++;
+}
+
+function backspace(){
+  if(over || col===0) return;
+
+  col--;
+
+  guesses[row][col]="";
+
+  document.getElementById(`tile-${row}-${col}`).innerText="";
+}
+
+function enter(){
+
+  if(over) return;
+
+  if(col<5){
+    document.getElementById("message").innerText="Enter 5 letters";
+    return;
+  }
+
+  let guess=guesses[row].join("");
+
+  let counts={};
+
+  for(let l of ANSWER){
+    counts[l]=(counts[l]||0)+1;
+  }
+
+  for(let i=0;i<5;i++){
+
+    if(guess[i]===ANSWER[i]){
+
+      document.getElementById(`tile-${row}-${i}`).className="tile correct";
+
+      counts[guess[i]]--;
+    }
+  }
+
+  for(let i=0;i<5;i++){
+
+    let tile=document.getElementById(`tile-${row}-${i}`);
+
+    if(tile.classList.contains("correct")) continue;
+
+    if((counts[guess[i]]||0)>0){
+
+      tile.className="tile present";
+
+      counts[guess[i]]--;
+
+    } else {
+
+      tile.className="tile absent";
+    }
+  }
+
+  if(guess===ANSWER){
+
+    document.getElementById("message").innerText="🎉 You got it!";
+
+    over=true;
+    return;
+  }
+
+  row++;
+  col=0;
+
+  if(row===6){
+
+    document.getElementById("message").innerText="Better luck next time!";
+
+    over=true;
+
+  } else {
+
+    document.getElementById("message").innerText=`Guess ${row+1} of 6`;
+  }
+}
+
+const rows=[
+  "QWERTYUIOP",
+  "ASDFGHJKL",
+  "ZXCVBNM"
+];
+
+rows.forEach((letters,index)=>{
+
+  let r=document.createElement("div");
+  r.className="row";
+
+  if(index===2){
+
+    let enterButton=document.createElement("button");
+
+    enterButton.innerText="ENTER";
+    enterButton.className="wide";
+    enterButton.onclick=enter;
+
+    r.appendChild(enterButton);
+  }
+
+  for(let l of letters){
+
+    let button=document.createElement("button");
+
+    button.innerText=l;
+    button.onclick=()=>letter(l);
+
+    r.appendChild(button);
+  }
+
+  if(index===2){
+
+    let deleteButton=document.createElement("button");
+
+    deleteButton.innerText="⌫";
+    deleteButton.className="wide";
+    deleteButton.onclick=backspace;
+
+    r.appendChild(deleteButton);
+  }
+
+  document.getElementById("keyboard").appendChild(r);
+});
+
+</script>
+
+</body>
+</html>
